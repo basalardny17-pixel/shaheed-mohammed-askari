@@ -28,9 +28,9 @@ header{position:sticky;top:0;z-index:20;background:#100e0beF;backdrop-filter:blu
 .hero-art{display:flex;justify-content:center;align-items:center;min-height:330px;position:relative}.hero-art:before{content:"";position:absolute;width:310px;height:310px;border-radius:50%;background:radial-gradient(circle,#c99b3a28,transparent 68%);filter:blur(6px)}
 .hero-logo{position:relative;width:min(330px,80%);aspect-ratio:1;object-fit:contain;border-radius:28px;filter:drop-shadow(0 20px 30px #0009);mix-blend-mode:screen}
 /* لمعان متحرك على الشعار الرسمي */
-.hero-art:after{content:"";position:absolute;z-index:2;pointer-events:none;width:min(330px,80%);aspect-ratio:1;border-radius:28px;background:linear-gradient(112deg,transparent 34%,#f8e7ad08 42%,#fff5cfb8 49%,#e8c66c88 53%,transparent 64%);transform:translateX(-145%);animation:logo-shine 4.8s ease-in-out infinite;mix-blend-mode:screen}
-.hero-logo{animation:logo-glow 4.8s ease-in-out infinite}
-.brand img{animation:brand-glow 4.8s ease-in-out infinite}
+.hero-art:after{content:"";position:absolute;z-index:2;pointer-events:none;inset:0;width:min(330px,80%);aspect-ratio:1;height:auto;margin:auto;background:linear-gradient(112deg,transparent 34%,#f8e7ad08 42%,#fff5cfb8 49%,#e8c66c88 53%,transparent 64%);transform:translateX(-145%);animation:logo-shine 4.8s ease-in-out infinite;mix-blend-mode:screen;-webkit-mask-image:url("https://mawkib-mohammed-askari.floot.app/_cdn/media/K8mszpHbkDAxZRaNZo.png");mask-image:url("https://mawkib-mohammed-askari.floot.app/_cdn/media/K8mszpHbkDAxZRaNZo.png");-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+.hero-logo{animation:none}
+.brand img{animation:none}
 @keyframes logo-shine{0%,18%{transform:translateX(-145%);opacity:0}28%{opacity:1}68%{transform:translateX(145%);opacity:.9}78%,100%{transform:translateX(145%);opacity:0}}
 @keyframes logo-glow{0%,100%{filter:drop-shadow(0 20px 30px #0009) drop-shadow(0 0 3px #d8b45b22)}50%{filter:drop-shadow(0 20px 30px #0009) drop-shadow(0 0 17px #f0d58b99)}}
 @keyframes brand-glow{0%,100%{filter:drop-shadow(0 0 2px #d8b45b22)}50%{filter:drop-shadow(0 0 9px #f0d58b99)}}
