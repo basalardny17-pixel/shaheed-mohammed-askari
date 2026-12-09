@@ -118,6 +118,48 @@ footer{margin-top:70px;padding:35px 0 28px;background:#090908;border-top:1px sol
 @media(max-width:560px){.majalis-gallery{padding:13px}.majalis-thumb{flex-basis:128px;width:128px}.majalis-lightbox{padding:55px 42px}.majalis-lightbox img{max-height:78vh}.majalis-lightbox:before{width:90vw}}
 @media(prefers-reduced-motion:reduce){.majalis-lightbox,.majalis-lightbox img,.majalis-lightbox:before,.majalis-thumb:active:after{animation:none!important;transition:none!important}}
 
+
+/* المرحلة الأولى: الهوية البصرية المطوّرة — تحسينات شكلية فقط دون تغيير المحتوى */
+:root{--gold:#dfbd69;--gold2:#f8e6ad;--surface:#191713;--line:#4b3b24;--shadow:0 22px 60px #0009}
+html{scroll-behavior:smooth}
+.topline{height:4px;background:linear-gradient(90deg,#6a201c,#d8b45b,#fff0b8,#c18b32,#6a201c);background-size:220% 100%;animation:topline-flow 9s linear infinite}
+@keyframes topline-flow{to{background-position:220% 0}}
+header{background:linear-gradient(100deg,#0b0a09f5,#17130df2,#0b0a09f5);box-shadow:0 8px 30px #0005}
+.brand img{box-shadow:0 0 0 4px #d8b45b10,0 0 24px #d8b45b22;transition:transform .35s,box-shadow .35s}
+.brand:hover img{transform:rotate(-5deg) scale(1.05);box-shadow:0 0 0 5px #d8b45b18,0 0 30px #e4c36c55}
+.navlinks a{position:relative;overflow:hidden}
+.navlinks a:after{content:"";position:absolute;bottom:4px;right:50%;width:0;height:1px;background:var(--gold2);transition:width .25s,right .25s}
+.navlinks a:hover:after{width:62%;right:19%}
+.hero{isolation:isolate;background:radial-gradient(ellipse at 75% 48%,#8c64251b,transparent 38%),linear-gradient(115deg,#100d09 0%,#21180f 48%,#0d0d0c 100%)}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.13;background-image:linear-gradient(30deg,transparent 48%,#d8b45b 49%,transparent 50%),linear-gradient(150deg,transparent 48%,#d8b45b 49%,transparent 50%);background-size:46px 80px;mask-image:linear-gradient(90deg,#000,transparent 75%)}
+.hero:before{border-color:#e4c16a30;box-shadow:0 0 0 35px #d8b45b0a,0 0 0 75px #d8b45b06,0 0 70px #d8b45b10}
+.hero h1{text-shadow:0 4px 28px #d8b45b25;letter-spacing:.1px}
+.eyebrow{box-shadow:inset 0 0 18px #d8b45b0b,0 0 24px #d8b45b0b}
+.hero-logo-wrap{filter:drop-shadow(0 18px 34px #0008)}
+.hero-logo-wrap:before{content:"";position:absolute;inset:7%;border:1px solid #e4c16a30;border-radius:50%;box-shadow:0 0 0 13px #d8b45b08,0 0 38px #d8b45b18;pointer-events:none;animation:seal-breathe 5s ease-in-out infinite}
+@keyframes seal-breathe{0%,100%{transform:scale(.97);opacity:.45}50%{transform:scale(1.035);opacity:.9}}
+.stats .stat{position:relative;overflow:hidden;background:linear-gradient(145deg,#211d16,#131210);border-color:#80653688;transition:transform .25s,border-color .25s,box-shadow .25s}
+.stats .stat:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,#f8e6ad0c 50%,transparent 75%);transform:translateX(-110%);transition:transform .65s}
+.stats .stat:hover{transform:translateY(-5px);border-color:#e0bd68;box-shadow:0 16px 38px #0008,0 0 24px #d8b45b12}
+.stats .stat:hover:before{transform:translateX(110%)}
+section.content-section{position:relative}
+section.content-section:not(:first-of-type):before{content:"";display:block;width:min(240px,45%);height:1px;margin:-35px auto 34px;background:linear-gradient(90deg,transparent,#b58b43aa,transparent)}
+.section-title{letter-spacing:.1px;text-shadow:0 3px 20px #d8b45b13}
+.section-title:before{box-shadow:0 0 15px #d8b45b55}
+.card{background:linear-gradient(145deg,#211e19,#12110f);border-color:#51432d;box-shadow:0 15px 40px #0005}
+.card:focus-within,.card:hover{box-shadow:0 20px 48px #0008,0 0 0 1px #d8b45b22}
+.feature-card{position:relative;isolation:isolate}
+.feature-card:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(circle at 95% 5%,#d8b45b12,transparent 35%)}
+.btn{box-shadow:0 7px 20px #0003}
+.btn.primary{background:linear-gradient(115deg,#f3d991,#c49742 55%,#f0d58b);background-size:180% 100%;transition:background-position .35s,transform .2s,box-shadow .2s}
+.btn.primary:hover{background-position:100% 0;box-shadow:0 10px 28px #c79d4b35}
+.social-icon{box-shadow:inset 0 1px #ffffff12,0 8px 22px #0004}
+.social-icon:hover{box-shadow:0 10px 26px #d8b45b20}
+footer{background:radial-gradient(ellipse at 50% 0%,#30231455,transparent 60%),#090908}
+@media(max-width:850px){.hero:after{opacity:.07}.hero-logo-wrap:before{inset:5%}}
+@media(max-width:560px){section.content-section:not(:first-of-type):before{margin:-22px auto 24px}.stats .stat:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.topline,.hero-logo-wrap:before{animation:none!important}.brand img,.stats .stat,.stats .stat:before,.navlinks a:after{transition:none!important}}
+
 </style>
 </head>
 <body>
