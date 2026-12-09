@@ -164,6 +164,19 @@ footer{margin-top:70px;padding:35px 0 28px;background:#090908;border-top:1px sol
 (function(){
 const albumPhotos=["https://mawkib-mohammed-askari.floot.app/_cdn/static/1006c9b6-4b1e-4b29-9d1c-5b28d85d00d5-album-01.jpg","https://mawkib-mohammed-askari.floot.app/_cdn/static/41856c99-5cec-496c-a8d9-6157cad8474b-album-02.jpg","https://mawkib-mohammed-askari.floot.app/_cdn/static/686d7f2a-60a0-446d-8e1a-6e8996aef406-album-03.jpg","https://mawkib-mohammed-askari.floot.app/_cdn/static/38212038-de4e-4d6d-a714-e0d689f596c8-album-04.jpg","https://mawkib-mohammed-askari.floot.app/_cdn/static/d6919f6b-160e-4295-aca1-f108e882b4da-album-05.jpg"];
 let albumPhotoIndex=0;
+
+const majalisPhotos=["https://mawkib-mohammed-askari.floot.app/_cdn/static/af8c1566-54f5-4c3d-8847-f17596422ab9-d7260ce477f9e3107e1b0ae917030839.webp"];
+let majalisPhotoIndex=0;
+function showMajalisPhoto(index){majalisPhotoIndex=(index+majalisPhotos.length)%majalisPhotos.length;const img=document.getElementById("majalis-large-image");const box=document.getElementById("majalis-lightbox");img.src=majalisPhotos[majalisPhotoIndex];box.classList.add("open");box.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
+function closeMajalisPhoto(){const box=document.getElementById("majalis-lightbox");box.classList.remove("open");box.setAttribute("aria-hidden","true");document.body.style.overflow=""}
+const majalisRail=document.getElementById("majalis-rail");
+majalisRail.querySelectorAll(".majalis-thumb").forEach((button,index)=>button.addEventListener("click",()=>showMajalisPhoto(index)));
+document.getElementById("majalis-prev").addEventListener("click",()=>majalisRail.scrollBy({left:210,behavior:"smooth"}));
+document.getElementById("majalis-next").addEventListener("click",()=>majalisRail.scrollBy({left:-210,behavior:"smooth"}));
+document.querySelector(".majalis-close").addEventListener("click",closeMajalisPhoto);
+document.querySelector(".majalis-prev").addEventListener("click",()=>showMajalisPhoto(majalisPhotoIndex-1));
+document.querySelector(".majalis-next").addEventListener("click",()=>showMajalisPhoto(majalisPhotoIndex+1));
+document.getElementById("majalis-lightbox").addEventListener("click",event=>{if(event.target.id==="majalis-lightbox")closeMajalisPhoto()});
 function openAlbumPhoto(index){albumPhotoIndex=(index+albumPhotos.length)%albumPhotos.length;const box=document.getElementById("photo-lightbox");document.getElementById("photo-lightbox-img").src=albumPhotos[albumPhotoIndex];box.classList.add("open");box.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
 function closeAlbumPhoto(){const box=document.getElementById("photo-lightbox");box.classList.remove("open");box.setAttribute("aria-hidden","true");document.body.style.overflow=""}
 document.querySelectorAll(".photo-album-item").forEach((item,index)=>item.addEventListener("click",()=>openAlbumPhoto(index)));
