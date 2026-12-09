@@ -360,7 +360,49 @@ const icons=[
 function renderSocialFallback(){const fallback={tiktok:"https://www.tiktok.com/@aliskre99",youtube:"https://youtube.com/@mokeb_mohammed",facebook:"https://www.facebook.com/Mawkeeb5",telegram:"https://t.me/mokeb_alshed_mohammed_alaskre",whatsapp:"https://wa.me/9647865180809"};const el=document.getElementById("social-links");if(el&&!el.children.length)el.innerHTML=icons.map(x=>({...x,url:fallback[x.key]})).filter(x=>x.url).map(x=>'<a class="social-icon" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(x.name)+'" title="'+esc(x.name)+'">'+x.svg+'</a>').join("")}
 renderSocialFallback();
 renderFacebookPosts();
-async function load(){try{const [a,b]=await Promise.all([fetch(API+"site-content",{cache:"no-store"}),fetch(API+"settings",{cache:"no-store"})]);if(!a.ok||!b.ok)throw Error("API unavailable");const content=dataOf(await a.json()),settings=dataOf(await b.json());const items=content.items||[];const s=Object.fromEntries((settings.settings||[]).map(x=>[x.settingKey,x.settingValue]));const valid=icons.map(x=>({...x,url:safeUrl(s[x.key])})).filter(x=>x.url);document.getElementById("social-links").innerHTML=valid.map(x=>'<a class="social-icon" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(x.name)+'" title="'+esc(x.name)+'">'+x.svg+'</a>').join("")||'<p class="small">سيتم إضافة حسابات التواصل قريباً.</p>';renderNews(content.news||[]);renderKind(items,"event","events-list");renderFacebookPosts();renderKind(items,"photo","photos-list");renderKind(items,"video","videos-list");const photos=items.filter(x=>x.kind==="photo");const coverageItems=photos.filter(x=>/تغطية|ميداني|خدمة|مسيرة|موكب/i.test((x.title||"")+" "+(x.body||"")));const albumItems=photos.filter(x=>/زيارة|ألبوم|اربعين|أربعين|محرم|صفر|فاطمية|شعبانية/i.test((x.title||"")+" "+(x.body||"")));const makePhotoCards=arr=>arr.length?arr.map(x=>{const u=safeUrl(x.url);const m=u?'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img class="card-media" src="'+esc(u)+'" alt="'+esc(x.title)+'" loading="lazy"></a>':"";return card(x.title,x.body,"من أرشيف الموكب",m)}).join(""):'<div class="archive-panel"><div><strong>سيتم إضافة المحتوى لاحقاً</strong><p>بانتظار الصور الأصلية التي سترسلونها لإضافتها إلى هذا القسم.</p></div></div>';document.getElementById("coverage-list").innerHTML=makePhotoCards(coverageItems);document.getElementById("albums-list").innerHTML=makePhotoCards(albumItems);}catch(e){console.error("Site content loading error:",e);["news-list","events-list","photos-list"].forEach(id=>empty(id,"تعذر تحميل المحتوى حالياً. يرجى المحاولة لاحقاً."))}}
+async function load(){
+  const safeSection=(name,fn)=>{try{fn()}catch(error){console.error("Section render failed:",name,error)}};
+  let content=null;
+  try{
+    const response=await fetch(API+"site-content",{cache:"no-store"});
+    if(!response.ok)throw new Error("Site content request failed: "+response.status);
+    content=dataOf(await response.json());
+  }catch(error){
+    console.error("Site content loading error:",error);
+    ["news-list","events-list","photos-list","videos-list","coverage-list","albums-list"].forEach(id=>empty(id,"تعذر تحميل هذا القسم حالياً. يرجى تحديث الصفحة بعد قليل."));
+  }
+  if(content){
+    const items=Array.isArray(content.items)?content.items:[];
+    safeSection("news",()=>renderNews(Array.isArray(content.news)?content.news:[]));
+    safeSection("events",()=>renderKind(items,"event","events-list"));
+    safeSection("photos",()=>renderKind(items,"photo","photos-list"));
+    safeSection("videos",()=>renderKind(items,"video","videos-list"));
+    safeSection("field coverage and albums",()=>{
+      const photos=items.filter(x=>x.kind==="photo");
+      const coverageItems=photos.filter(x=>/تغطية|ميداني|خدمة|مسيرة|موكب/i.test((x.title||"")+" "+(x.body||"")));
+      const albumItems=photos.filter(x=>/زيارة|ألبوم|اربعين|أربعين|محرم|صفر|فاطمية|شعبانية/i.test((x.title||"")+" "+(x.body||"")));
+      const makePhotoCards=arr=>arr.length?arr.map(x=>{
+        const u=safeUrl(x.url);
+        const media=u?'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img class="card-media" src="'+esc(u)+'" alt="'+esc(x.title)+'" loading="lazy"></a>':"";
+        return card(x.title,x.body,"من أرشيف الموكب",media);
+      }).join(""):'<div class="archive-panel"><div><strong>سيتم إضافة المحتوى لاحقاً</strong><p>بانتظار الصور الأصلية التي سترسلونها لإضافتها إلى هذا القسم.</p></div></div>';
+      const coverage=document.getElementById("coverage-list"),albums=document.getElementById("albums-list");
+      if(coverage)coverage.innerHTML=makePhotoCards(coverageItems);
+      if(albums)albums.innerHTML=makePhotoCards(albumItems);
+    });
+  }
+  // إعدادات التواصل لا ينبغي أن تمنع تحميل الصور والفيديوهات.
+  try{
+    const response=await fetch(API+"settings",{cache:"no-store"});
+    if(!response.ok)throw new Error("Settings request failed: "+response.status);
+    const settings=dataOf(await response.json());
+    const values=Object.fromEntries((settings.settings||[]).map(x=>[x.settingKey,x.settingValue]));
+    const valid=icons.map(x=>({...x,url:safeUrl(values[x.key])})).filter(x=>x.url);
+    const social=document.getElementById("social-links");
+    if(social)social.innerHTML=valid.map(x=>'<a class="social-icon" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(x.name)+'" title="'+esc(x.name)+'">'+x.svg+'</a>').join("")||'<p class="small">سيتم إضافة حسابات التواصل قريباً.</p>';
+  }catch(error){console.error("Social settings loading error:",error);renderSocialFallback()}
+  safeSection("Facebook posts",renderFacebookPosts);
+}
 const menu=document.getElementById("menu-btn"),nav=document.getElementById("navlinks");menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.textContent=open?"×":"☰"});nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.textContent="☰"}));
 load();
 })();
