@@ -160,8 +160,8 @@ with check (public.current_user_role() = 'admin');
 -- Create a private bucket for uploaded content. Publicly displayed files should be
 -- served through signed URLs or a separately configured public bucket as appropriate.
 insert into storage.buckets (id, name, public)
-values ('procession-media', 'procession-media', false)
-on conflict (id) do nothing;
+values ('procession-media', 'procession-media', true)
+on conflict (id) do update set public = true;
 
 create policy "staff upload procession media" on storage.objects
 for insert to authenticated
