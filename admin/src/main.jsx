@@ -62,7 +62,7 @@ function App() {
       const path = `${active}/${crypto.randomUUID()}.${ext}`;
       const { error: uploadError } = await supabase.storage.from('procession-media').upload(path, file, { upsert: false });
       if (uploadError) { setError(uploadError.message); setLoading(false); return; }
-      if (active === 'media_items') payload.file_path = path;
+      if (active === 'media_items' || active === 'library_items') payload.file_path = path;
       else payload.cover_path = path;
     }
     const result = draft.id
