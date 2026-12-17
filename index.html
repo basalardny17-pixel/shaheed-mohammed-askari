@@ -437,7 +437,7 @@ async function load(){
     content=dataOf(await response.json());
   }catch(error){
     console.error("Site content loading error:",error);
-    ["news-list","events-list","photos-list","videos-list","coverage-list","albums-list"].forEach(id=>empty(id,"تعذر تحميل هذا القسم حالياً. يرجى تحديث الصفحة بعد قليل."));
+    ["news-list","events-list","photos-list","videos-list","albums-list"].forEach(id=>empty(id,"تعذر تحميل هذا القسم حالياً. يرجى تحديث الصفحة بعد قليل."));
   }
   if(content){
     const items=Array.isArray(content.items)?content.items:[];
@@ -454,8 +454,8 @@ async function load(){
         const media=u?'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img class="card-media" src="'+esc(u)+'" alt="'+esc(x.title)+'" loading="lazy"></a>':"";
         return card(x.title,x.body,"من أرشيف الموكب",media);
       }).join(""):'<div class="archive-panel"><div><strong>سيتم إضافة المحتوى لاحقاً</strong><p>بانتظار الصور الأصلية التي سترسلونها لإضافتها إلى هذا القسم.</p></div></div>';
-      const coverage=document.getElementById("coverage-list"),albums=document.getElementById("albums-list");
-      if(coverage)coverage.innerHTML=makePhotoCards(coverageItems);
+      const albums=document.getElementById("albums-list");
+      // Keep the manually curated field-coverage gallery intact; the API archive must not replace it.
       if(albums)albums.innerHTML=makePhotoCards(albumItems);
     });
   }
