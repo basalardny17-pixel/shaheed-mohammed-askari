@@ -1,0 +1,35 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+
+# Android / iOS local files
+android/local.properties
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+.supabase/
+
+# Admin web build
+node_modules/
+.next/
+dist/
+coverage/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
