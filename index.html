@@ -485,4 +485,103 @@ load();
 </script>
 
 
+
+<style>
+#push-optin{position:fixed;right:16px;bottom:18px;z-index:9999;display:flex;align-items:center;gap:10px;max-width:min(420px,calc(100vw - 32px));padding:12px 14px;border:1px solid #b99448;border-radius:18px;background:linear-gradient(145deg,#241d12,#11100e);box-shadow:0 10px 30px #0009;color:#f5df9e;direction:rtl;font-family:inherit}
+#push-optin[hidden]{display:none}
+#push-optin .push-copy{flex:1;min-width:0}
+#push-optin strong{display:block;color:#f5df9e;font-size:14px;margin-bottom:4px}
+#push-optin p{margin:0;color:#e0d5c1;font-size:11px;line-height:1.65}
+#push-optin button{border:0;border-radius:999px;padding:11px 14px;background:linear-gradient(120deg,#f3d88e,#c89a43);color:#17120a;font-weight:800;font-family:inherit;white-space:nowrap;cursor:pointer;font-size:12px}
+#push-optin button:disabled{opacity:.6;cursor:default}
+#push-optin .push-dismiss{padding:3px 7px;background:transparent;color:#d9cfbd;font-size:20px}
+@media(max-width:560px){#push-optin{right:10px;left:10px;bottom:10px;max-width:none;gap:8px;padding:10px}#push-optin p{font-size:10px}#push-optin strong{font-size:12px}#push-optin button{padding:10px;font-size:11px}}
+</style>
+<div id="push-optin" role="region" aria-label="إشعارات الموكب">
+  <div class="push-copy"><strong id="push-title">ابقَ على اطلاع بأخبار الموكب</strong><p id="push-description">اضغط مرة واحدة، ثم اختر «سماح» لتصلك أخبار الموكب وتنويهاته.</p></div>
+  <button type="button" id="push-toggle">تفعيل الإشعارات</button>
+  <button type="button" class="push-dismiss" id="push-dismiss" aria-label="إخفاء">×</button>
+</div>
+<script>
+(function(){
+  "use strict";
+  const API="https://mawkib-mohammed-askari.floot.app/_api/public/push-subscription";
+  const VAPID="BFPzM_QvsJanShMKLGAJvVA1nLrpaCtRtsi2prZH9StIRzGcyJh_FZmoX8j4v8X9hb48A_hRHq8fAGJ35o_4-9g";
+  const panel=document.getElementById("push-optin");
+  const button=document.getElementById("push-toggle");
+  const title=document.getElementById("push-title");
+  const description=document.getElementById("push-description");
+  const dismiss=document.getElementById("push-dismiss");
+  if(!panel||!button||!title||!description)return;
+  const b64ToBytes=value=>{
+    const pad="=".repeat((4-value.length%4)%4);
+    const raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/"));
+    return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
+  };
+  const show=(heading,message)=>{title.textContent=heading;description.textContent=message;};
+  const hide=()=>{panel.hidden=true;};
+  async function save(subscription){
+    const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"save",subscription:subscription.toJSON()})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.success)throw new Error(data.error||"تعذر حفظ الاشتراك في خادم الموقع.");
+  }
+  async function registerAndSubscribe(){
+    const scope=new URL("./",location.href);
+    const sw=new URL("./sw.js",location.href);
+    let registration=await navigator.serviceWorker.getRegistration(scope.pathname);
+    if(!registration)registration=await navigator.serviceWorker.register(sw.href,{scope:scope.pathname,updateViaCache:"none"});
+    await registration.update().catch(()=>{});
+    await navigator.serviceWorker.ready;
+    let subscription=await registration.pushManager.getSubscription();
+    if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(VAPID)});
+    await save(subscription);
+    try{localStorage.setItem("mawkib-push-enabled","1");}catch(_){}
+    button.textContent="الإشعارات مفعّلة";
+    button.disabled=true;
+    show("تم تفعيل إشعارات الموكب","هذا الجهاز مشترك الآن. ستصلك الأخبار والتنويهات الجديدة عند نشرها.");
+  }
+  button.addEventListener("click",async()=>{
+    if(button.disabled)return;
+    if(!window.isSecureContext||!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){
+      show("هذا المتصفح لا يدعم الإشعارات","افتح الموقع في متصفح يدعم Web Push مثل Chrome المحدّث، ثم جرّب التفعيل.");
+      return;
+    }
+    if(Notification.permission==="denied"){
+      show("الإذن محظور من المتصفح","لا يستطيع الموقع إلغاء الحظر بنفسه. افتح معلومات الموقع من شريط العنوان، ثم أذونات الموقع ← الإشعارات ← سماح، وبعدها ارجع واضغط إعادة المحاولة.");
+      button.textContent="إعادة المحاولة";
+      return;
+    }
+    button.disabled=true;
+    try{
+      // Must be called directly from this user gesture, before any await.
+      const permission=Notification.permission==="default"?await Notification.requestPermission():"granted";
+      if(permission!=="granted"){
+        show("لم يتم منح الإذن","اختر «سماح» في نافذة المتصفح حتى نتمكن من إرسال تنويهات الموكب.");
+        button.textContent="إعادة المحاولة";
+        button.disabled=false;
+        return;
+      }
+      show("جارٍ تفعيل الإشعارات","يتم تسجيل هذا الجهاز بأمان...");
+      await registerAndSubscribe();
+    }catch(error){
+      console.error("Mawkib push activation:",error);
+      show("تعذر إكمال التفعيل",error&&error.message?error.message:"حدث خطأ أثناء الاشتراك. تحقق من اتصال الإنترنت وحاول مجدداً.");
+      button.textContent="إعادة المحاولة";
+      button.disabled=false;
+    }
+  });
+  dismiss.addEventListener("click",hide);
+  if(!("Notification" in window)){show("الإشعارات غير مدعومة","افتح الموقع في متصفح يدعم إشعارات الويب.");}
+  else if(Notification.permission==="denied"){show("إذن الإشعارات محظور","اسمح بالإشعارات من أذونات الموقع في المتصفح، ثم اضغط إعادة المحاولة.");button.textContent="طريقة التفعيل";}
+  else if(Notification.permission==="granted"&&"serviceWorker" in navigator){
+    (async()=>{try{
+      const scope=new URL("./",location.href);
+      const reg=await navigator.serviceWorker.getRegistration(scope.pathname);
+      const sub=await reg?.pushManager.getSubscription();
+      if(sub){await save(sub);button.textContent="الإشعارات مفعّلة";button.disabled=true;show("إشعارات الموكب مفعّلة","هذا الجهاز مشترك بالفعل في تنويهات الموكب.");}
+    }catch(e){console.warn("Push subscription sync:",e);}})();
+  }
+})();
+</script>
+
 </body></html>
