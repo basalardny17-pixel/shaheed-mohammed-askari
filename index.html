@@ -311,6 +311,15 @@ input,textarea,select{accent-color:#d8b45b}
 @media(prefers-reduced-motion:reduce){.media-department-card,.back-to-top{transition:none}}
 \n.media-seo-links{position:relative;margin-top:22px;padding-top:18px;border-top:1px solid #6b542d66}.media-seo-links h3{margin:0 0 12px;color:#f3dda2;font-size:16px}.media-seo-links>div{display:flex;flex-wrap:wrap;gap:9px}.media-seo-links a{display:inline-flex;padding:7px 13px;border:1px solid #80663888;border-radius:20px;background:#1a1711;color:#e8d39a;font-size:13px}.media-seo-links a:hover{border-color:#f0d58b;background:#2c2417}\n
 .featured-news-poster{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:22px;align-items:center;margin:0 0 24px;padding:18px;border:1px solid rgba(212,166,65,.48);border-radius:20px;background:linear-gradient(135deg,rgba(35,27,15,.96),rgba(15,15,16,.98));box-shadow:0 12px 35px rgba(0,0,0,.24)}.featured-news-image{display:block;overflow:hidden;border-radius:14px;border:1px solid rgba(220,178,83,.55);background:#090909}.featured-news-image img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;transition:transform .35s ease}.featured-news-image:hover img{transform:scale(1.025)}.featured-news-copy{min-width:0}.featured-news-kicker{display:inline-block;color:#e8c46c;font-size:.86rem;margin-bottom:9px}.featured-news-copy h3{margin:0 0 12px;color:#f5d889;font-size:clamp(1.2rem,2.4vw,1.8rem);line-height:1.55}.featured-news-copy p{margin:0 0 16px;color:#e8e1d3;line-height:1.9}.telegram-poster-link{display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border-radius:999px;background:#229ed9;color:#fff;text-decoration:none;font-weight:700;line-height:1.5}.telegram-poster-link svg{width:21px;height:21px;fill:currentColor;flex:none}@media(max-width:700px){.featured-news-poster{grid-template-columns:1fr;gap:14px;padding:13px}.featured-news-image{max-width:420px;margin:auto}.featured-news-image img{max-height:600px}.featured-news-copy h3{font-size:1.18rem}}
+
+/* Optional web-push subscription */
+.push-optin{position:fixed;right:16px;bottom:18px;z-index:80;display:flex;align-items:center;gap:10px;max-width:min(390px,calc(100vw - 32px));padding:10px 12px;border:1px solid #b99448;border-radius:16px;background:linear-gradient(145deg,#241d12,#11100e);box-shadow:0 10px 30px #0008;color:#f5df9e;direction:rtl}
+.push-optin p{margin:0;color:#d9cfbd;font-size:11px;line-height:1.5}
+.push-optin strong{display:block;color:#f5df9e;font-size:13px;margin-bottom:2px}
+.push-optin button{border:0;border-radius:999px;padding:10px 13px;background:linear-gradient(120deg,#f3d88e,#c89a43);color:#17120a;font-weight:800;font-family:inherit;white-space:nowrap;cursor:pointer;font-size:12px}
+.push-optin button:disabled{opacity:.65;cursor:wait}
+.push-optin .push-dismiss{padding:4px 7px;background:transparent;color:#d9cfbd;font-size:18px}
+@media(max-width:560px){.push-optin{right:10px;left:10px;bottom:10px;max-width:none;justify-content:space-between}.push-optin p{font-size:10px}.push-optin button{padding:9px 10px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -479,6 +488,42 @@ async function load(){
 const progressFill=document.getElementById("reading-progress-fill");const backTop=document.getElementById("back-to-top");function updatePageChrome(){const max=document.documentElement.scrollHeight-window.innerHeight;const percent=max>0?Math.min(100,Math.max(0,window.scrollY/max*100)):0;if(progressFill)progressFill.style.width=percent+"%";if(backTop)backTop.classList.toggle("visible",window.scrollY>420)}window.addEventListener("scroll",updatePageChrome,{passive:true});window.addEventListener("resize",updatePageChrome);if(backTop)backTop.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));updatePageChrome();
 const menu=document.getElementById("menu-btn"),nav=document.getElementById("navlinks");menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.textContent=open?"×":"☰"});nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false");menu.textContent="☰"}));
 load();
+})();
+</script>
+
+<div class="push-optin" id="push-optin" role="region" aria-label="إشعارات الموكب">
+  <div><strong id="push-title">ابقَ على اطلاع بأخبار الموكب</strong><p id="push-description">فعّل الإشعارات لتصلك الأخبار والإعلانات الجديدة.</p></div>
+  <button type="button" id="push-toggle">تفعيل الإشعارات</button>
+  <button type="button" class="push-dismiss" id="push-dismiss" aria-label="إخفاء">×</button>
+</div>
+<script>
+(function(){
+  const API="https://mawkib-mohammed-askari.floot.app/_api/public/push-subscription";
+  const VAPID="BFPzM_QvsJanShMKLGAJvVA1nLrpaCtRtsi2prZH9StIRzGcyJh_FZmoX8j4v8X9hb48A_hRHq8fAGJ35o_4-9g";
+  const panel=document.getElementById("push-optin"),button=document.getElementById("push-toggle"),title=document.getElementById("push-title"),description=document.getElementById("push-description");
+  if(!panel||!button)return;
+  const b64ToBytes=value=>{const pad="=".repeat((4-value.length%4)%4);const raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))};
+  const identityOf=sub=>sub&&sub.endpoint?sub.endpoint:null;
+  function state(enabled){button.textContent=enabled?"إيقاف الإشعارات":"تفعيل الإشعارات";title.textContent=enabled?"إشعارات الموكب مفعّلة":"ابقَ على اطلاع بأخبار الموكب";description.textContent=enabled?"ستصلك الإعلانات والأخبار الجديدة عند نشرها.":"فعّل الإشعارات لتصلك الأخبار والإعلانات الجديدة."}
+  async function current(){if(!("serviceWorker" in navigator)||!("PushManager" in window))return null;const reg=await navigator.serviceWorker.getRegistration("/floot-push-sdk/");return reg?await reg.pushManager.getSubscription():null}
+  async function save(subscription){const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"save",subscription:subscription.toJSON()})});if(!response.ok)throw new Error("تعذر تسجيل الاشتراك");}
+  async function remove(identity){if(!identity)return;await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"delete",identity})});}
+  button.addEventListener("click",async()=>{
+    button.disabled=true;
+    try{
+      const existing=await current();
+      if(existing){const identity=identityOf(existing);await existing.unsubscribe();await remove(identity);localStorage.removeItem("mawkib-push-enabled");state(false);return;}
+      if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){throw new Error("المتصفح لا يدعم إشعارات المواقع");}
+      const registration=await navigator.serviceWorker.register("/floot-push-sw.js",{scope:"/floot-push-sdk/"});
+      const permission=await Notification.requestPermission();
+      if(permission!=="granted")throw new Error("لم تسمح بتفعيل الإشعارات. يمكنك السماح بها من إعدادات المتصفح.");
+      const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(VAPID)});
+      await save(subscription);localStorage.setItem("mawkib-push-enabled","1");state(true);
+    }catch(error){alert(error&&error.message?error.message:"تعذر تفعيل الإشعارات حالياً");}
+    finally{button.disabled=false;}
+  });
+  document.getElementById("push-dismiss").addEventListener("click",()=>{panel.hidden=true;});
+  current().then(sub=>{if(sub)state(true);}).catch(()=>{});
 })();
 </script>
 </body></html>
