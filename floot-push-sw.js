@@ -199,4 +199,3 @@ self.addEventListener('notificationclick', function (event) {
     })
   );
 });
-[exit code 0]
